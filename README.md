@@ -78,3 +78,51 @@ Você pode abrir o painel visual do Prisma para visualizar e editar os dados ins
 ```bash
 npx prisma studio
 ```
+
+---
+
+## 🔒 Endpoints e Autenticação (JWT)
+
+A API possui rotas públicas e rotas protegidas por autenticação baseada em tokens JWT.
+
+### Como funciona a captura do ID do desenvolvedor?
+1. **Login/Geração do Token**: Quando um desenvolvedor se autentica (ou se cadastra), o servidor gera um token JWT que contém o ID do desenvolvedor criptografado (`userId`) em seu corpo (*payload*).
+2. **Middleware de Autenticação (`authMiddleware`)**: Ao enviar uma requisição para a rota protegida, o token deve ser passado no cabeçalho `Authorization` como `Bearer <token>`. O middleware decodifica e verifica a assinatura do token e injeta o ID no objeto da requisição como `req.userId`.
+3. **Persistência Segura**: O endpoint de cadastro de projetos não aceita o ID do desenvolvedor via corpo JSON. Ele lê `req.userId` diretamente da requisição autenticada, garantindo que um usuário não possa criar projetos em nome de terceiros.
+
+### Rotas Disponíveis
+
+#### 1. Cadastrar Desenvolvedor (Pública / Testes)
+- **POST** `/desenvolvedores`
+- **Corpo da requisição:**
+  ```json
+  {
+    "nome": "Jonas Oliveira",
+    "githubUrl": "https://github.com/jonas-oliveira"
+  }
+  ```
+- **Resposta (201 Created):** Retorna o desenvolvedor criado e o respectivo token JWT para ser utilizado nas próximas requisições.
+
+#### 2. Efetuar Login (Pública)
+- **POST** `/login`
+- **Corpo da requisição:**
+  ```json
+  {
+    "githubUrl": "https://github.com/jonas-oliveira"
+  }
+  ```
+- **Resposta (200 OK):** Valida a existência do desenvolvedor e gera um novo token JWT de acesso.
+
+#### 3. Cadastrar Projeto (Protegida)
+- **POST** `/projetos`
+- **Cabeçalho Requerido:** `Authorization: Bearer <seu_token_jwt>`
+- **Corpo da requisição:**
+  ```json
+  {
+    "titulo": "CryptoPulse",
+    "descricao": "Um dashboard interativo em tempo real para monitoramento de preços.",
+    "tecnologiaPrincipal": "React / Next.js"
+  }
+  ```
+- **Resposta (201 Created):** Retorna o projeto cadastrado e vinculado ao `developerId` correspondente ao token enviado.
+
