@@ -126,3 +126,50 @@ A API possui rotas públicas e rotas protegidas por autenticação baseada em to
   ```
 - **Resposta (201 Created):** Retorna o projeto cadastrado e vinculado ao `developerId` correspondente ao token enviado.
 
+#### 4. Listar Projetos (Pública)
+- **GET** `/projetos`
+- **Resposta (200 OK):** Retorna a lista completa de projetos salvos no banco de dados, incluindo as informações básicas de seus desenvolvedores.
+  ```json
+  [
+    {
+      "id": 1,
+      "titulo": "CryptoPulse",
+      "descricao": "Dashboard em tempo real para monitoramento de criptomoedas.",
+      "tecnologiaPrincipal": "tailwind css",
+      "developerId": 1,
+      "developer": {
+        "nome": "Jonas Oliveira",
+        "githubUrl": "https://github.com/jonas-oliveira-coder"
+      }
+    }
+  ]
+  ```
+
+---
+
+## 💻 Frontend em React
+
+O projeto conta com um frontend desenvolvido em **React** + **Vite** para exibir dinamicamente os dados do banco de dados na tela. Os arquivos estão localizados no diretório `/frontend`.
+
+### Como Executar a Aplicação Completa
+
+#### 1. Iniciar o Backend
+Na raiz do projeto (`devhub`), certifique-se de que instalou as dependências e inicie o backend:
+```bash
+npm install
+npm run start
+```
+*O servidor backend rodará por padrão na porta `3333` (http://localhost:3333).*
+
+#### 2. Iniciar o Frontend
+Navegue até a pasta `frontend`, instale as dependências e inicie o servidor do React:
+```bash
+cd frontend
+npm install
+npm run dev
+```
+*O frontend Vite rodará em http://localhost:5173.*
+
+Abra o endereço http://localhost:5173 no seu navegador para visualizar a listagem dos projetos vindos diretamente do banco de dados SQLite!
+
+

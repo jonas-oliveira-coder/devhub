@@ -7,6 +7,17 @@ import { PrismaClient } from './generated/prisma/client.ts';
 const app = express();
 app.use(express.json());
 
+// CORS Middleware
+app.use((req, res, next) => {
+  res.setHeader('Access-Control-Allow-Origin', 'http://localhost:5173');
+  res.setHeader('Access-Control-Allow-Methods', 'GET, POST, OPTIONS');
+  res.setHeader('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  if (req.method === 'OPTIONS') {
+    return res.sendStatus(200);
+  }
+  next();
+});
+
 const prisma = new PrismaClient();
 
 // Chave secreta efêmera gerada em tempo de execução caso a variável de ambiente não exista
@@ -57,6 +68,26 @@ function authMiddleware(req, res, next) {
     return next();
   });
 }
+
+// Rota pública para buscar projetos do banco de dados (GET)
+app.get('/projetos', async (req, res) => {
+  try {
+    const projects = await prisma.project.findMany({
+      include: {
+        developer: {
+          select: {
+            nome: true,
+            githubUrl: true
+          }
+        }
+      }
+    });
+    return res.json(projects);
+  } catch (error) {
+    console.error('Erro ao buscar projetos:', error);
+    return res.status(500).json({ error: 'Erro interno no servidor ao tentar buscar os projetos' });
+  }
+});
 
 // Rota protegida para cadastrar projetos
 app.post('/projetos', authMiddleware, async (req, res) => {
@@ -162,7 +193,7 @@ app.post('/login', async (req, res) => {
   }
 });
 
-const PORT = process.env.PORT || 3000;
+const PORT = process.env.PORT || 3333;
 const HOST = '127.0.0.1'; // Garantir que escuta apenas em localhost para testes locais seguros
 
 app.listen(PORT, HOST, () => {
